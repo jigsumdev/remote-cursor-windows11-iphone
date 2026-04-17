@@ -1,0 +1,855 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="A friendly, step-by-step guide to remotely control your home Windows 11 Pro PC from an iPhone XR using Tailscale VPN and Windows App. No public RDP exposure, no port forwarding." />
+  <meta name="theme-color" content="#0a0a0a" />
+  <title>Cursor from Anywhere — iPhone to Home PC, Securely</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/style.css" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%93%B1%3C/text%3E%3C/svg%3E" />
+</head>
+<body>
+  <!-- ============================================================ -->
+  <!-- NAVBAR                                                       -->
+  <!-- ============================================================ -->
+  <header class="nav" id="nav">
+    <div class="nav__inner">
+      <a href="#top" class="nav__brand">
+        <span class="nav__brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+        </span>
+        <span class="nav__brand-text">Cursor Remote</span>
+      </a>
+
+      <nav class="nav__links" aria-label="Primary">
+        <a href="#overview">Overview</a>
+        <a href="#steps">Setup</a>
+        <a href="#security">Security</a>
+        <a href="#troubleshooting">Troubleshoot</a>
+        <a href="#faq">FAQ</a>
+      </nav>
+
+      <div class="nav__actions">
+        <button class="btn btn--ghost btn--icon" id="themeToggle" aria-label="Toggle dark mode" title="Toggle dark mode">
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+        <button class="btn btn--ghost btn--icon nav__menu" id="menuToggle" aria-label="Toggle menu" aria-expanded="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="nav__progress" id="navProgress" aria-hidden="true"></div>
+  </header>
+
+  <main id="top">
+
+    <!-- ============================================================ -->
+    <!-- HERO                                                         -->
+    <!-- ============================================================ -->
+    <section class="hero">
+      <div class="container">
+        <div class="hero__content">
+          <span class="badge badge--soft">
+            <span class="dot"></span>
+            Home lab guide &middot; Windows 11 Pro &middot; iPhone XR
+          </span>
+          <h1 class="hero__title">
+            Use <span class="gradient-text">Cursor on your home PC</span><br />
+            from anywhere in the world.
+          </h1>
+          <p class="hero__lede">
+            A private, no-public-RDP setup using <strong>Tailscale</strong> as a VPN and Microsoft’s <strong>Windows App</strong> as your remote client. No port forwarding, no cloud VMs, no drama.
+          </p>
+
+          <div class="hero__actions">
+            <a href="#steps" class="btn btn--primary">
+              Start the setup
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+            </a>
+            <a href="#overview" class="btn btn--ghost">How it works</a>
+          </div>
+
+          <ul class="hero__stats">
+            <li>
+              <div class="hero__stat-value">~30 min</div>
+              <div class="hero__stat-label">Setup time</div>
+            </li>
+            <li>
+              <div class="hero__stat-value">$0</div>
+              <div class="hero__stat-label">Free tier works</div>
+            </li>
+            <li>
+              <div class="hero__stat-value">0 ports</div>
+              <div class="hero__stat-label">To forward</div>
+            </li>
+          </ul>
+        </div>
+
+        <!-- Architecture diagram (SVG) -->
+        <div class="hero__diagram" aria-label="Connection flow from iPhone XR to home PC">
+          <div class="diagram">
+            <div class="diagram__node diagram__node--iphone">
+              <div class="diagram__icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="2.5"/><line x1="10" y1="18.5" x2="14" y2="18.5"/></svg>
+              </div>
+              <div class="diagram__label">iPhone XR</div>
+              <div class="diagram__sub">anywhere</div>
+            </div>
+
+            <div class="diagram__arrow">
+              <span class="diagram__arrow-label">Tailscale VPN</span>
+              <div class="diagram__arrow-line">
+                <span class="diagram__pulse"></span>
+              </div>
+            </div>
+
+            <div class="diagram__node diagram__node--pc">
+              <div class="diagram__icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="13" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+              </div>
+              <div class="diagram__label">Windows 11 Pro</div>
+              <div class="diagram__sub">home &middot; Cursor installed</div>
+            </div>
+          </div>
+
+          <div class="diagram__footnote">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            End-to-end encrypted &middot; private tailnet &middot; no internet-facing RDP
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- AT A GLANCE CARDS                                            -->
+    <!-- ============================================================ -->
+    <section class="glance">
+      <div class="container">
+        <div class="card-grid">
+          <div class="card">
+            <div class="card__icon card__icon--blue">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+            </div>
+            <h3 class="card__title">What you get</h3>
+            <p class="card__text">Secure remote access to the real desktop, files, and Cursor install on your home PC &mdash; from your iPhone XR.</p>
+          </div>
+
+          <div class="card">
+            <div class="card__icon card__icon--green">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            </div>
+            <h3 class="card__title">Why it&rsquo;s safe</h3>
+            <p class="card__text">RDP stays on your private Tailscale network. Microsoft recommends a VPN over public port forwarding.</p>
+          </div>
+
+          <div class="card">
+            <div class="card__icon card__icon--purple">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            </div>
+            <h3 class="card__title">Time required</h3>
+            <p class="card__text">About 30 minutes end-to-end if this is your first time. Most steps are just clicking through settings.</p>
+          </div>
+
+          <div class="card">
+            <div class="card__icon card__icon--orange">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+            </div>
+            <h3 class="card__title">Prereqs</h3>
+            <p class="card__text">Windows 11 Pro (not Home), iOS 16 or later on the iPhone, stable home internet, and a free Tailscale account.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- OVERVIEW / HOW IT WORKS                                      -->
+    <!-- ============================================================ -->
+    <section class="section section--alt" id="overview">
+      <div class="container">
+        <div class="section__head">
+          <span class="eyebrow">How it works</span>
+          <h2>The architecture, in plain English</h2>
+          <p class="section__lede">Your iPhone joins the same private VPN as your home PC, then opens a standard Windows Remote Desktop session across that tunnel. You’re driving your real desktop, not a copy in the cloud.</p>
+        </div>
+
+        <ol class="flow">
+          <li class="flow__step">
+            <div class="flow__num">1</div>
+            <div class="flow__body">
+              <h3>iPhone joins your private tailnet</h3>
+              <p>Tailscale on the iPhone signs into the same account as your PC. The two devices now share a tiny, private network &mdash; even over cellular.</p>
+            </div>
+          </li>
+          <li class="flow__step">
+            <div class="flow__num">2</div>
+            <div class="flow__body">
+              <h3>Encrypted path is built</h3>
+              <p>Tailscale prefers a direct peer-to-peer link (low latency). If that&rsquo;s blocked, it falls back to an encrypted relay automatically.</p>
+            </div>
+          </li>
+          <li class="flow__step">
+            <div class="flow__num">3</div>
+            <div class="flow__body">
+              <h3>Windows App opens RDP over the tunnel</h3>
+              <p>You point Microsoft&rsquo;s Windows App at the PC&rsquo;s Tailscale IP or MagicDNS name. RDP never touches the public internet.</p>
+            </div>
+          </li>
+          <li class="flow__step">
+            <div class="flow__num">4</div>
+            <div class="flow__body">
+              <h3>You drive your real Cursor install</h3>
+              <p>Your home desktop appears on the phone. Launch Cursor, edit files, run terminals &mdash; it&rsquo;s your own machine.</p>
+            </div>
+          </li>
+        </ol>
+
+        <div class="callout callout--info">
+          <div class="callout__icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+          </div>
+          <div>
+            <strong>Why not just open port 3389?</strong>
+            Exposing RDP directly to the internet dramatically increases attack surface. Microsoft explicitly recommends a VPN instead. Tailscale is the simplest VPN to set up at home &mdash; usually no firewall changes needed.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- MAIN STEP-BY-STEP WALKTHROUGH                                -->
+    <!-- ============================================================ -->
+    <section class="section" id="steps">
+      <div class="container">
+        <div class="section__head">
+          <span class="eyebrow">Step-by-step</span>
+          <h2>The full setup, broken into 5 phases</h2>
+          <p class="section__lede">Work through these in order. Each phase takes 5&ndash;10 minutes. You only do this once.</p>
+        </div>
+
+        <div class="phases">
+          <!-- ============ PHASE 1 ============ -->
+          <article class="phase" data-phase="1">
+            <header class="phase__header">
+              <div class="phase__badge">Phase 1</div>
+              <h3 class="phase__title">Prepare your devices</h3>
+              <div class="phase__meta">
+                <span class="chip">~3 min</span>
+                <span class="chip chip--quiet">Both devices</span>
+              </div>
+            </header>
+            <div class="phase__body">
+              <p class="phase__summary">Confirm the PC is the Pro edition (Home can&rsquo;t host RDP) and check your iPhone can run iOS 16+.</p>
+
+              <ol class="tasks">
+                <li class="task">
+                  <div class="task__num">1</div>
+                  <div class="task__content">
+                    <h4>Check the Windows edition</h4>
+                    <p>On the PC, open <kbd>Settings</kbd> &rarr; <kbd>System</kbd> &rarr; <kbd>About</kbd>. Under <em>Windows specifications</em>, the <strong>Edition</strong> must read <strong>Windows 11 Pro</strong>. Home won&rsquo;t work &mdash; it can&rsquo;t host Remote Desktop.</p>
+                  </div>
+                </li>
+                <li class="task">
+                  <div class="task__num">2</div>
+                  <div class="task__content">
+                    <h4>Check the iPhone iOS version</h4>
+                    <p>On the iPhone, open <kbd>Settings</kbd> &rarr; <kbd>General</kbd> &rarr; <kbd>About</kbd>. Windows App needs <strong>iOS 16.0 or later</strong>. The iPhone XR supports iOS 18, so you&rsquo;re fine &mdash; just update if you&rsquo;re behind.</p>
+                  </div>
+                </li>
+                <li class="task">
+                  <div class="task__num">3</div>
+                  <div class="task__content">
+                    <h4>Create a Tailscale account</h4>
+                    <p>Sign up at <a href="https://tailscale.com/" target="_blank" rel="noopener">tailscale.com</a> using an identity provider you already have (Google, GitHub, Microsoft, etc.). The free personal plan covers this setup.</p>
+                  </div>
+                </li>
+                <li class="task">
+                  <div class="task__num">4</div>
+                  <div class="task__content">
+                    <h4>Plan for the PC to stay on</h4>
+                    <p>Remote access means the PC must be awake when you want to reach it. Plan to disable sleep (or wake-on-LAN, advanced) before a trip. Wired Ethernet is strongly recommended for consistent performance.</p>
+                  </div>
+                </li>
+              </ol>
+            </div>
+          </article>
+
+          <!-- ============ PHASE 2 ============ -->
+          <article class="phase" data-phase="2">
+            <header class="phase__header">
+              <div class="phase__badge">Phase 2</div>
+              <h3 class="phase__title">Install the apps</h3>
+              <div class="phase__meta">
+                <span class="chip">~5 min</span>
+                <span class="chip chip--quiet">Both devices</span>
+              </div>
+            </header>
+            <div class="phase__body">
+              <p class="phase__summary">Two apps on each device: Tailscale creates the tunnel, Windows App is your RDP client.</p>
+
+              <div class="split">
+                <div class="split__col">
+                  <div class="split__header">
+                    <span class="split__icon">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="13" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+                    </span>
+                    <h4>On the Windows PC</h4>
+                  </div>
+                  <ul class="checklist-static">
+                    <li><strong>Tailscale for Windows</strong> &mdash; <a href="https://tailscale.com/docs/install/windows" target="_blank" rel="noopener">install page</a></li>
+                    <li><strong>Cursor Desktop</strong> &mdash; keep your existing install</li>
+                  </ul>
+                  <p class="muted">You do <em>not</em> need a separate RDP server app. Windows 11 Pro includes the Remote Desktop host.</p>
+                </div>
+
+                <div class="split__col">
+                  <div class="split__header">
+                    <span class="split__icon">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="2.5"/><line x1="10" y1="18.5" x2="14" y2="18.5"/></svg>
+                    </span>
+                    <h4>On the iPhone XR</h4>
+                  </div>
+                  <ul class="checklist-static">
+                    <li><strong>Tailscale</strong> &mdash; from the App Store</li>
+                    <li><strong>Windows App</strong> by Microsoft &mdash; from the App Store</li>
+                  </ul>
+                  <p class="muted">Optional: a Bluetooth keyboard makes long sessions much more comfortable.</p>
+                </div>
+              </div>
+
+              <div class="callout callout--tip">
+                <div class="callout__icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7c1 .7 1 2 1 3.3h6c0-1.3 0-2.6 1-3.3A7 7 0 0 0 12 2z"/></svg>
+                </div>
+                <div><strong>Sign into the same Tailscale account on both devices.</strong> That&rsquo;s what puts them on the same private network (called your <em>tailnet</em>).</div>
+              </div>
+            </div>
+          </article>
+
+          <!-- ============ PHASE 3 ============ -->
+          <article class="phase" data-phase="3">
+            <header class="phase__header">
+              <div class="phase__badge">Phase 3</div>
+              <h3 class="phase__title">Configure Tailscale (VPN)</h3>
+              <div class="phase__meta">
+                <span class="chip">~5 min</span>
+                <span class="chip chip--quiet">Tailscale admin</span>
+              </div>
+            </header>
+            <div class="phase__body">
+              <p class="phase__summary">Give the PC a friendly name, record the address you&rsquo;ll use from the iPhone, and turn on device approval + MFA.</p>
+
+              <ol class="tasks">
+                <li class="task">
+                  <div class="task__num">1</div>
+                  <div class="task__content">
+                    <h4>Verify both devices are online</h4>
+                    <p>Open the <a href="https://login.tailscale.com/admin/machines" target="_blank" rel="noopener">Tailscale admin console</a>. You should see both your PC and iPhone listed as <em>Connected</em>.</p>
+                  </div>
+                </li>
+                <li class="task">
+                  <div class="task__num">2</div>
+                  <div class="task__content">
+                    <h4>Rename the PC</h4>
+                    <p>Give it something memorable like <code>home-cursor-pc</code>. That name becomes its MagicDNS address.</p>
+                  </div>
+                </li>
+                <li class="task">
+                  <div class="task__num">3</div>
+                  <div class="task__content">
+                    <h4>Copy the PC&rsquo;s Tailscale IP</h4>
+                    <p>It looks like <code>100.x.y.z</code>. Keep this handy &mdash; you&rsquo;ll use either the IP or the MagicDNS name when setting up Windows App.</p>
+                    <div class="code-row">
+                      <code class="code" id="tsIp">100.x.y.z</code>
+                      <button class="btn btn--ghost btn--sm copy-btn" data-copy-target="tsIp" aria-label="Copy example Tailscale IP">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                        <span>Copy</span>
+                      </button>
+                    </div>
+                    <p class="muted">Replace with your real IP from the admin console.</p>
+                  </div>
+                </li>
+                <li class="task">
+                  <div class="task__num">4</div>
+                  <div class="task__content">
+                    <h4>Harden the tailnet</h4>
+                    <p>In the admin console, enable:</p>
+                    <ul class="bullets">
+                      <li><strong>MFA</strong> (or passkeys) on your identity provider</li>
+                      <li><strong>Device approval</strong> &mdash; new devices need your OK before joining</li>
+                      <li><strong>MagicDNS</strong> (on by default; lets you connect by name)</li>
+                    </ul>
+                  </div>
+                </li>
+              </ol>
+            </div>
+          </article>
+
+          <!-- ============ PHASE 4 ============ -->
+          <article class="phase" data-phase="4">
+            <header class="phase__header">
+              <div class="phase__badge">Phase 4</div>
+              <h3 class="phase__title">Enable Remote Desktop on the PC</h3>
+              <div class="phase__meta">
+                <span class="chip">~7 min</span>
+                <span class="chip chip--quiet">Windows settings</span>
+              </div>
+            </header>
+            <div class="phase__body">
+              <p class="phase__summary">Turn on RDP, keep <abbr title="Network Level Authentication">NLA</abbr> on, add the specific user that&rsquo;s allowed to connect, and (optionally) lock the firewall down to Tailscale only.</p>
+
+              <ol class="tasks">
+                <li class="task">
+                  <div class="task__num">1</div>
+                  <div class="task__content">
+                    <h4>Turn on Remote Desktop</h4>
+                    <p>On the PC: <kbd>Settings</kbd> &rarr; <kbd>System</kbd> &rarr; <kbd>Remote Desktop</kbd>. Toggle <strong>Enable Remote Desktop</strong> &rarr; <em>Confirm</em>.</p>
+                  </div>
+                </li>
+                <li class="task">
+                  <div class="task__num">2</div>
+                  <div class="task__content">
+                    <h4>Keep Network Level Authentication on</h4>
+                    <p>Leave the <strong>NLA required</strong> option enabled. It forces authentication <em>before</em> a session is created &mdash; a big security win.</p>
+                  </div>
+                </li>
+                <li class="task">
+                  <div class="task__num">3</div>
+                  <div class="task__content">
+                    <h4>Pick the user that&rsquo;s allowed in</h4>
+                    <p>Still on the Remote Desktop page, open <strong>Remote Desktop users</strong> and add the account you&rsquo;ll sign in with. A dedicated non-admin account is ideal.</p>
+                  </div>
+                </li>
+                <li class="task">
+                  <div class="task__num">4</div>
+                  <div class="task__content">
+                    <h4>Set a strong, unique password</h4>
+                    <p>The account you just allowed needs a real Windows password &mdash; not a PIN. Windows Hello PINs are tied to this device and won&rsquo;t work remotely.</p>
+                  </div>
+                </li>
+                <li class="task task--optional">
+                  <div class="task__num">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                  </div>
+                  <div class="task__content">
+                    <h4>Optional hardening &mdash; firewall to Tailscale only</h4>
+                    <p>Open <em>Windows Defender Firewall with Advanced Security</em> &rarr; <strong>Inbound Rules</strong> &rarr; find <em>Remote Desktop - User Mode (TCP-In)</em> &rarr; <em>Properties</em> &rarr; <strong>Scope</strong> tab. Under <em>Remote IP address</em>, pick <strong>These IP addresses</strong> and add:</p>
+                    <div class="code-row">
+                      <code class="code" id="tsCidr">100.64.0.0/10</code>
+                      <button class="btn btn--ghost btn--sm copy-btn" data-copy-target="tsCidr" aria-label="Copy Tailscale CIDR range">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                        <span>Copy</span>
+                      </button>
+                    </div>
+                    <p class="muted">This is the full Tailscale CGNAT range. Or add just your iPhone&rsquo;s Tailscale IP for an even tighter rule.</p>
+                  </div>
+                </li>
+              </ol>
+            </div>
+          </article>
+
+          <!-- ============ PHASE 5 ============ -->
+          <article class="phase" data-phase="5">
+            <header class="phase__header">
+              <div class="phase__badge">Phase 5</div>
+              <h3 class="phase__title">Connect from the iPhone</h3>
+              <div class="phase__meta">
+                <span class="chip">~3 min</span>
+                <span class="chip chip--quiet">iPhone only</span>
+              </div>
+            </header>
+            <div class="phase__body">
+              <p class="phase__summary">Make sure Tailscale is connected, then add a PC in Windows App and save it for one-tap access later.</p>
+
+              <ol class="tasks">
+                <li class="task">
+                  <div class="task__num">1</div>
+                  <div class="task__content">
+                    <h4>Turn on Tailscale on the iPhone</h4>
+                    <p>Open Tailscale. Toggle the main switch <strong>on</strong>. iOS will show a small VPN icon in the status bar.</p>
+                  </div>
+                </li>
+                <li class="task">
+                  <div class="task__num">2</div>
+                  <div class="task__content">
+                    <h4>Open Windows App &rarr; add a PC</h4>
+                    <p>Tap <strong>+</strong> &rarr; <strong>PC connection</strong>.</p>
+                  </div>
+                </li>
+                <li class="task">
+                  <div class="task__num">3</div>
+                  <div class="task__content">
+                    <h4>Enter the PC name</h4>
+                    <p>In the <strong>PC NAME</strong> field, paste either the Tailscale IP (<code>100.x.y.z</code>) or the MagicDNS name (e.g. <code>home-cursor-pc</code>).</p>
+                  </div>
+                </li>
+                <li class="task">
+                  <div class="task__num">4</div>
+                  <div class="task__content">
+                    <h4>Pick how credentials are handled</h4>
+                    <p><strong>Ask when required</strong> is safest on a personal device you trust. Add a friendly name like <em>Home Cursor PC</em> and <strong>Save</strong>.</p>
+                  </div>
+                </li>
+                <li class="task">
+                  <div class="task__num">5</div>
+                  <div class="task__content">
+                    <h4>Tap the saved PC and sign in</h4>
+                    <p>Enter your Windows username and password. Wait a few seconds &mdash; the full desktop opens. Launch Cursor and you&rsquo;re in.</p>
+                  </div>
+                </li>
+              </ol>
+
+              <div class="callout callout--success">
+                <div class="callout__icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                </div>
+                <div>
+                  <strong>Pre-travel test, please.</strong> Before you rely on this on a trip: turn off Wi-Fi on the iPhone, switch to cellular data, and run the whole flow. If it works on cellular, it&rsquo;ll work on hotel Wi-Fi too.
+                </div>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- SECURITY CHECKLIST (INTERACTIVE)                             -->
+    <!-- ============================================================ -->
+    <section class="section section--alt" id="security">
+      <div class="container">
+        <div class="section__head">
+          <span class="eyebrow">Security</span>
+          <h2>Before you rely on this &mdash; checklist</h2>
+          <p class="section__lede">Tick these off. Your progress is saved locally in this browser.</p>
+        </div>
+
+        <div class="checklist" id="securityChecklist">
+          <div class="checklist__bar">
+            <div class="checklist__bar-fill" id="checklistFill"></div>
+            <span class="checklist__count" id="checklistCount">0 of 10 complete</span>
+          </div>
+
+          <ul class="checklist__items">
+            <li><label><input type="checkbox" data-check="tailscale-both" /><span class="checkbox"></span><span class="checklist__text">Tailscale installed on <strong>both</strong> the PC and iPhone</span></label></li>
+            <li><label><input type="checkbox" data-check="mfa" /><span class="checkbox"></span><span class="checklist__text">MFA or passkeys enabled on the Tailscale identity provider</span></label></li>
+            <li><label><input type="checkbox" data-check="device-approval" /><span class="checkbox"></span><span class="checklist__text">Device approval turned on in Tailscale admin</span></label></li>
+            <li><label><input type="checkbox" data-check="rdp-enabled" /><span class="checkbox"></span><span class="checklist__text">Remote Desktop enabled on Windows 11 Pro</span></label></li>
+            <li><label><input type="checkbox" data-check="nla" /><span class="checkbox"></span><span class="checklist__text">Network Level Authentication (NLA) left on</span></label></li>
+            <li><label><input type="checkbox" data-check="user-restricted" /><span class="checkbox"></span><span class="checklist__text">Only the specific Windows user you need is in <em>Remote Desktop users</em></span></label></li>
+            <li><label><input type="checkbox" data-check="strong-password" /><span class="checkbox"></span><span class="checklist__text">Strong, unique Windows password (not a PIN) on that account</span></label></li>
+            <li><label><input type="checkbox" data-check="no-port-forward" /><span class="checkbox"></span><span class="checklist__text">No router port-forwarding of 3389 &mdash; confirmed</span></label></li>
+            <li><label><input type="checkbox" data-check="firewall-tailscale" /><span class="checkbox"></span><span class="checklist__text">Optional: firewall rule limits RDP to Tailscale sources only</span></label></li>
+            <li><label><input type="checkbox" data-check="stays-on" /><span class="checkbox"></span><span class="checklist__text">PC will stay powered on and online while you&rsquo;re away</span></label></li>
+          </ul>
+
+          <div class="checklist__footer">
+            <button class="btn btn--ghost btn--sm" id="checklistReset">Reset checklist</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- TROUBLESHOOTING                                              -->
+    <!-- ============================================================ -->
+    <section class="section" id="troubleshooting">
+      <div class="container">
+        <div class="section__head">
+          <span class="eyebrow">Troubleshooting</span>
+          <h2>When something isn&rsquo;t working</h2>
+          <p class="section__lede">These are the usual suspects, ordered by how often they bite. Click a row to expand.</p>
+        </div>
+
+        <div class="search">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input type="search" id="troubleshootSearch" placeholder="Search (e.g. &ldquo;slow&rdquo;, &ldquo;password&rdquo;, &ldquo;cannot reach&rdquo;)" aria-label="Search troubleshooting tips" />
+        </div>
+
+        <div class="accordion" id="troubleAccordion">
+          <details class="accordion__item">
+            <summary>
+              <span>The iPhone can&rsquo;t reach the PC at all</span>
+              <span class="accordion__chevron" aria-hidden="true"></span>
+            </summary>
+            <div class="accordion__body">
+              <p>Work through this order &mdash; one of these is almost always it:</p>
+              <ol>
+                <li>Is the PC <strong>powered on</strong>?</li>
+                <li>Is the PC <strong>connected to the internet</strong>?</li>
+                <li>Is Tailscale <strong>connected on the PC</strong>? (check the system tray icon)</li>
+                <li>Is Tailscale <strong>connected on the iPhone</strong>? (VPN icon in status bar)</li>
+                <li>Are both devices signed into <strong>the same tailnet</strong>?</li>
+                <li>Are you using the Tailscale IP / MagicDNS name &mdash; <em>not</em> the home public IP?</li>
+              </ol>
+            </div>
+          </details>
+
+          <details class="accordion__item">
+            <summary>
+              <span>Tailscale works, but Windows App won&rsquo;t open the desktop</span>
+              <span class="accordion__chevron" aria-hidden="true"></span>
+            </summary>
+            <div class="accordion__body">
+              <ul>
+                <li>Remote Desktop is enabled on the PC (Phase 4, step 1).</li>
+                <li>Your user is in the <em>Remote Desktop users</em> list.</li>
+                <li>No extra firewall / AV is blocking the session.</li>
+                <li>The target name/IP you typed is correct &mdash; typo check.</li>
+              </ul>
+            </div>
+          </details>
+
+          <details class="accordion__item">
+            <summary>
+              <span>Credentials keep being rejected</span>
+              <span class="accordion__chevron" aria-hidden="true"></span>
+            </summary>
+            <div class="accordion__body">
+              <ul>
+                <li>Wrong username (try <code>DOMAIN\user</code> or <code>user@host</code>).</li>
+                <li>Wrong password.</li>
+                <li>Trying a Windows Hello <strong>PIN</strong> &mdash; it&rsquo;s device-local and won&rsquo;t work remotely.</li>
+                <li>That account isn&rsquo;t in <em>Remote Desktop users</em>.</li>
+              </ul>
+            </div>
+          </details>
+
+          <details class="accordion__item">
+            <summary>
+              <span>The connection works but feels slow</span>
+              <span class="accordion__chevron" aria-hidden="true"></span>
+            </summary>
+            <div class="accordion__body">
+              <ul>
+                <li>PC on Wi-Fi instead of Ethernet.</li>
+                <li>iPhone on weak cellular or poor Wi-Fi.</li>
+                <li>Tailscale is using a <strong>relay</strong> instead of direct &mdash; try enabling UPnP/NAT-PMP on the router.</li>
+                <li>Another VPN or network policy is interfering.</li>
+                <li>Your remote desktop is pushing a high-resolution display over a weak link &mdash; try a smaller resolution.</li>
+              </ul>
+            </div>
+          </details>
+
+          <details class="accordion__item">
+            <summary>
+              <span>The PC name won&rsquo;t resolve</span>
+              <span class="accordion__chevron" aria-hidden="true"></span>
+            </summary>
+            <div class="accordion__body">
+              <p>Use the raw Tailscale IP (<code>100.x.y.z</code>) instead of the name. This splits a DNS/MagicDNS problem from a real connectivity problem.</p>
+            </div>
+          </details>
+
+          <details class="accordion__item">
+            <summary>
+              <span>It only works while I&rsquo;m at home</span>
+              <span class="accordion__chevron" aria-hidden="true"></span>
+            </summary>
+            <div class="accordion__body">
+              <ul>
+                <li>Tailscale isn&rsquo;t on outside the house &mdash; toggle it in the Tailscale app.</li>
+                <li>Windows App is saved with a <strong>LAN IP</strong> like <code>192.168.x.x</code> instead of the Tailscale IP &mdash; edit it.</li>
+                <li>The PC went to sleep when you left. Disable sleep or set up wake-on-LAN.</li>
+              </ul>
+            </div>
+          </details>
+
+          <details class="accordion__item">
+            <summary>
+              <span>Keyboard feels weird on the iPhone</span>
+              <span class="accordion__chevron" aria-hidden="true"></span>
+            </summary>
+            <div class="accordion__body">
+              <p>Windows App on iOS has its own key mappings. <strong>Hardware</strong> keyboards (Apple or third-party Bluetooth) work. Third-party <strong>software</strong> keyboards are not supported &mdash; use the built-in iOS keyboard instead.</p>
+            </div>
+          </details>
+
+          <div class="accordion__empty" id="troubleEmpty" hidden>
+            <p>No tips match that search. Try a different keyword.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- FAQ + LIMITATIONS                                            -->
+    <!-- ============================================================ -->
+    <section class="section section--alt" id="faq">
+      <div class="container">
+        <div class="section__head">
+          <span class="eyebrow">FAQ</span>
+          <h2>Common questions &amp; iPhone XR reality check</h2>
+        </div>
+
+        <div class="accordion">
+          <details class="accordion__item">
+            <summary>
+              <span>Is the iPhone XR really usable for Cursor?</span>
+              <span class="accordion__chevron" aria-hidden="true"></span>
+            </summary>
+            <div class="accordion__body">
+              <p>It&rsquo;s usable for quick edits, running commands, and checking on things &mdash; but 6.1&Prime; is tight for long coding sessions. For sustained work, an iPad or laptop is much better. If you do code on the XR often, a Bluetooth keyboard transforms the experience.</p>
+            </div>
+          </details>
+
+          <details class="accordion__item">
+            <summary>
+              <span>Do I need a static IP or Dynamic DNS?</span>
+              <span class="accordion__chevron" aria-hidden="true"></span>
+            </summary>
+            <div class="accordion__body">
+              <p>No. Tailscale gives each device a stable private IP that doesn&rsquo;t change when your home ISP assigns a new public address. That&rsquo;s the whole point of using it here.</p>
+            </div>
+          </details>
+
+          <details class="accordion__item">
+            <summary>
+              <span>Do I need to open any router ports?</span>
+              <span class="accordion__chevron" aria-hidden="true"></span>
+            </summary>
+            <div class="accordion__body">
+              <p>No. Tailscale works through normal outbound internet. Direct peer-to-peer paths are preferred &mdash; if your router supports <strong>UPnP</strong> or <strong>NAT-PMP</strong>, enabling those can improve direct connection success.</p>
+            </div>
+          </details>
+
+          <details class="accordion__item">
+            <summary>
+              <span>Does Windows Home work for the host PC?</span>
+              <span class="accordion__chevron" aria-hidden="true"></span>
+            </summary>
+            <div class="accordion__body">
+              <p>No. Windows Home can use RDP as a client but <strong>cannot host</strong> Remote Desktop. You need Windows 11 Pro (or another host-capable edition).</p>
+            </div>
+          </details>
+
+          <details class="accordion__item">
+            <summary>
+              <span>Is this safer than just opening port 3389?</span>
+              <span class="accordion__chevron" aria-hidden="true"></span>
+            </summary>
+            <div class="accordion__body">
+              <p>Yes &mdash; substantially. Public RDP is constantly scanned by bots. Here, your PC isn&rsquo;t reachable from the public internet at all; it only listens for RDP from peers already authenticated to your private Tailscale network.</p>
+            </div>
+          </details>
+
+          <details class="accordion__item">
+            <summary>
+              <span>What does this cost?</span>
+              <span class="accordion__chevron" aria-hidden="true"></span>
+            </summary>
+            <div class="accordion__body">
+              <p>Nothing beyond what you already have. Tailscale&rsquo;s free Personal plan covers this setup. Windows App is free. Windows 11 Pro is required on the host but you already have that.</p>
+            </div>
+          </details>
+
+          <details class="accordion__item">
+            <summary>
+              <span>Can I use an iPad instead?</span>
+              <span class="accordion__chevron" aria-hidden="true"></span>
+            </summary>
+            <div class="accordion__body">
+              <p>Absolutely &mdash; and it&rsquo;s more comfortable. Same setup: Tailscale + Windows App. The iPad&rsquo;s larger screen plus an external keyboard is a much nicer Cursor experience than the XR.</p>
+            </div>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- REFERENCES                                                   -->
+    <!-- ============================================================ -->
+    <section class="section" id="references">
+      <div class="container">
+        <div class="section__head">
+          <span class="eyebrow">References</span>
+          <h2>Official documentation</h2>
+          <p class="section__lede">Every claim in this guide is backed by the official Microsoft, Tailscale, or Apple docs below.</p>
+        </div>
+
+        <div class="refs">
+          <div class="refs__col">
+            <h4>Microsoft</h4>
+            <ul>
+              <li><a target="_blank" rel="noopener" href="https://learn.microsoft.com/en-us/windows-server/remote/remote-desktop-services/remotepc/remote-desktop-allow-access">Enable Remote Desktop on your PC</a></li>
+              <li><a target="_blank" rel="noopener" href="https://learn.microsoft.com/en-us/windows-server/remote/remote-desktop-services/remotepc/remote-desktop-allow-outside-access">Allow access from outside your PC&rsquo;s network</a></li>
+              <li><a target="_blank" rel="noopener" href="https://learn.microsoft.com/en-us/windows-app/get-started-connect-devices-desktops-apps">Get started with Windows App</a></li>
+              <li><a target="_blank" rel="noopener" href="https://learn.microsoft.com/en-us/windows-app/user-account-settings-add-remove-manage">Manage user account in Windows App</a></li>
+              <li><a target="_blank" rel="noopener" href="https://learn.microsoft.com/en-us/windows-app/input-keyboard-mouse-touch-pen">Keyboard, mouse, touch in Windows App</a></li>
+              <li><a target="_blank" rel="noopener" href="https://support.microsoft.com/en-us/windows/how-to-use-remote-desktop-5fe128d5-8fb1-7a23-3b8a-41e636865e8c">How to use Remote Desktop</a></li>
+              <li><a target="_blank" rel="noopener" href="https://learn.microsoft.com/en-us/windows/security/operating-system-security/network-security/windows-firewall/rules">Windows Firewall rules recommendations</a></li>
+              <li><a target="_blank" rel="noopener" href="https://learn.microsoft.com/en-us/windows/security/identity-protection/hello-for-business/faq">Windows Hello for Business FAQ</a></li>
+            </ul>
+          </div>
+
+          <div class="refs__col">
+            <h4>Tailscale</h4>
+            <ul>
+              <li><a target="_blank" rel="noopener" href="https://tailscale.com/docs/install/windows">Install on Windows</a></li>
+              <li><a target="_blank" rel="noopener" href="https://tailscale.com/docs/how-to/quickstart">Quickstart</a></li>
+              <li><a target="_blank" rel="noopener" href="https://tailscale.com/docs/concepts/tailscale-ip-addresses">Tailscale IP addresses</a></li>
+              <li><a target="_blank" rel="noopener" href="https://tailscale.com/docs/reference/faq/firewall-ports">Firewall ports FAQ</a></li>
+              <li><a target="_blank" rel="noopener" href="https://tailscale.com/docs/reference/connection-types">Connection types</a></li>
+              <li><a target="_blank" rel="noopener" href="https://tailscale.com/docs/features/access-control/device-management/device-approval">Device approval</a></li>
+              <li><a target="_blank" rel="noopener" href="https://tailscale.com/docs/integrations/identity">Identity, MFA &amp; passkeys</a></li>
+            </ul>
+          </div>
+
+          <div class="refs__col">
+            <h4>Apple</h4>
+            <ul>
+              <li><a target="_blank" rel="noopener" href="https://support.apple.com/en-ca/104985">How to download iOS 18</a></li>
+              <li><a target="_blank" rel="noopener" href="https://support.apple.com/en-ca/111868">iPhone XR technical specifications</a></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- FINAL CTA                                                    -->
+    <!-- ============================================================ -->
+    <section class="cta">
+      <div class="container">
+        <div class="cta__card">
+          <h2>That&rsquo;s it &mdash; you&rsquo;re set.</h2>
+          <p>Your iPhone XR is now a secure window into your home Cursor install. No public RDP, no leaks, no port forwarding. Just your own PC, when you need it.</p>
+          <div class="cta__actions">
+            <a href="#top" class="btn btn--primary">Back to top</a>
+            <a href="https://github.com/" class="btn btn--ghost" target="_blank" rel="noopener">Star this guide</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ============================================================ -->
+  <!-- FOOTER                                                       -->
+  <!-- ============================================================ -->
+  <footer class="footer">
+    <div class="container footer__inner">
+      <div class="footer__brand">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+        <span>Cursor Remote Guide</span>
+      </div>
+      <div class="footer__text">
+        Built for the specific case of a Windows 11 Pro home PC + iPhone XR. Everything here maps to official documentation &mdash; see the <a href="#references">references</a>.
+      </div>
+      <div class="footer__meta">
+        Open source &middot; <a href="https://github.com/" target="_blank" rel="noopener">MIT</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Back to top -->
+  <button class="to-top" id="toTop" aria-label="Back to top" title="Back to top">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="18 15 12 9 6 15"/></svg>
+  </button>
+
+  <script src="assets/app.js"></script>
+</body>
+</html>
